@@ -174,6 +174,8 @@ class FlightController extends Controller
          'numbers'=>$request->numbers,
         'total_price_flight'=>$total_price_flight,
     ]);
+    $user_flight = user_flight::findOrfail($user_id);
+    $validateData['bookingDate']=$user_flight->bookingDate;
 }catch(\Exception $e){
         return response()->json([
             'error'=>$e->getMessage(),

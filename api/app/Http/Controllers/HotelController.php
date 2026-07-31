@@ -160,7 +160,8 @@ class HotelController extends Controller
         'total_price_hotel'=>$total_price_hotel
     ]);
 
-
+$user_hotel = user_hotel::findOrfail($user_id);
+        $validateData['bookingDate'] = $user_hotel->bookingDate;
         return response()->json($validateData, 200);
     }
 }

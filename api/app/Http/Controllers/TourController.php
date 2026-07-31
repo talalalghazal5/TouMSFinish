@@ -210,6 +210,8 @@ class TourController extends Controller
          'numbers'=>$request->numbers,
         'total_price_tour'=>$total_price_tour
     ]);
+    $user_tour = user_tour::findOrfail($user_id);
+        $validateData['bookingDate'] = $user_tour->bookingDate;
     return response()->json($validateData, 200);
     }
 
