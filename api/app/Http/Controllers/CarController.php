@@ -103,7 +103,8 @@ class CarController extends Controller
         'numbers'=>$request->numbers,
         'total_price_car'=>$total_price_car
     ]);
-
+$user_car = user_car::findOrfail($user_id);
+        $validateData['bookingDate'] = $user_car->bookingDate;
 
         return response()->json($validateData, 200);
     }
