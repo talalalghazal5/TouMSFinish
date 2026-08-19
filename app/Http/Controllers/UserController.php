@@ -29,7 +29,7 @@ class UserController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role' => $request->role,
+            'role' => 'user',
 
         ]);
 
@@ -71,6 +71,39 @@ class UserController extends Controller
         $request->user()->currentAccessToken()->delete();
         return response()->json(['message:' => 'Logout Successfully']);
     }
+    public function getnotifications()
+    {
+        $notifications = auth()->user()->notifications;
+        return response()->json([$notifications, 200]);
+    }
+    public function markAsRead($notifications)
+    {
+        $notifications = auth()->user()->notifications()->findOrFail($notifications);
+        $notifications->markAsRead();
+        return response()->json(["marked as read", 200]);
+    }
+    public function getUnreadNotifications()
+    {
+        $user = Auth::user();
+
+        $notifications = $user->unreadNotifications;
+
+        return response()->json([
+            'notifications' => $notifications,
+            'count' => $notifications->count(),
+        ], 200);
+    }
+    public function getReadNotifications()
+    {
+        $user = Auth::user();
+
+        $notifications = $user->readNotifications;
+
+        return response()->json([
+            'notifications' => $notifications,
+            'count' => $notifications->count(),
+        ], 200);
+    }
 
 
 
@@ -101,17 +134,12 @@ class UserController extends Controller
         //$user_id = Auth::user()->id;
         $tours = User::findOrFail($user_id)->tours;
         // $tours = Tour::findOrFail($user_tours)->tours;
-       // return response()->json($user_tours, 200);
+        // return response()->json($user_tours, 200);
         return $tours->load([
             'destinations',
             'offers',
         ]);
-        return Tour::with([
-            'destinations',
-            'offers',
-        ])
-            ->latest()
-            ->paginate(10);
+
 
     }
     public function getMyTours($user_id)
@@ -145,27 +173,6 @@ class UserController extends Controller
         }
         return response()->json(['message' => 'done']);
     }
-    public function getBookingHotels()
-    {
-        $user_id = Auth::user()->id;
-        $hotels = user_hotel::findOrfail($user_id)->hotel;
-        return response()->json($hotels, 200);
-    }
-    public function getmyHotels($user_id)
-    {
-        // $user_id = Auth::user()->id;
-        $hotels = user_hotel::findOrfail($user_id)->hotel;
-        return response()->json($hotels, 200);
-    }
-    public function getBookingFlights()
-    {
-        $user_Id = Auth::user()->id;
-        $flights = user_flight::findOrfail($user_Id)->flight;
-        return response()->json($flights, 200);
-    }
-    public function getnotifications()
-    {
-        $notifications = auth()->user()->notifications();
-        return response()->json($notifications, 200);
-    }
+
+
 }

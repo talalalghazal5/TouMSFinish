@@ -7,6 +7,10 @@ use Illuminate\Database\Eloquent\Model;
 class Hotel extends Model
 {
     protected $guarded = [];
+     protected $casts = [
+        'Amenities' => 'array',
+
+    ];
     protected $table = 'hotels';
 
     public function bookings()
@@ -26,6 +30,10 @@ class Hotel extends Model
     public static function getHotelByCItyName($cityName)
     {
         return self::where('cityName', $cityName)->get();
+    }
+     public static function getHotelByName($hotelName)
+    {
+        return self::where('hotelName', $hotelName)->get();
     }
 ////////
 public function scopeFiveStars($query)

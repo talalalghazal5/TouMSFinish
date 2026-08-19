@@ -52,14 +52,14 @@ class TourNotification extends Notification
     //         //
     //     ];
     // }
-    public function todatabase(object $tour): array
+    public function toDatabase(object $notifiable): array
     {
         return [
-            'tourName' =>$tour->tourName,
-            'duration' => $tour->duration,
-            'tourPrice' => $tour->tourPrice,
-            'tourDescription' => $tour->tourDescription,
-            'image'=>$tour->image,
+            'tourName' =>$this->tour->tourName,
+            'duration' => $this->tour->duration,
+            'tourPrice' => $this->tour->tourPrice,
+            'tourDescription' => $this->tour->tourDescription,
+            'image'=>$this->tour->image,
         ];
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\HotelBookingRequest;
 use App\Http\Requests\StoreHotelRequest;
 use App\Http\Requests\UpdateHotelRequest;
 use App\Models\Booking;
@@ -112,28 +113,50 @@ class HotelController extends Controller
     {
         try {
             $hotel = user_hotel::findOrfail($id);
-
-
+            if ($hotel->payment_status === 'paid') {
+                return response()->json([
+                    'message' => 'هذا الحجز لا يمكن حذفه'
+                ], 400);
+            }
             $hotel->delete();
             return response()->json(null, 204);
         } catch (Exception) {
             return response()->json(['message' => 'Hotel is not existed'], 404);
         }
     }
-
-    //Booking
-
-    public function getHotelBookings($hotelId)
+       public function getHotelBookings($hotel_id)
     {
-        $bookings = Hotel::findOrfail($hotelId)->user;
-        return response()->json($bookings, 200);
+
+    $flights = user_hotel::with('user')
+        ->where('hotel_id', $hotel_id)
+        ->get();
+
+    return response()->json($flights, 200);
     }
-    public function getBookingHotels()
-    {
-        $user_id = Auth::user()->id;
-        $hotels = User::findOrfail($user_id)->hotels;
-        return response()->json($hotels, 200);
-    }
+    public function getmyhotels()
+{
+    $user_Id = Auth::user()->id;
+
+    $hotels = user_hotel ::with('hotel')
+        ->where('user_id', $user_Id)
+        ->get();
+
+    return response()->json($hotels, 200);
+}
+   public function getBookingHotels($user_Id)
+{
+   // $user_Id = Auth::user()->id;
+
+    $hotels = user_hotel ::with('hotel')
+        ->where('user_id', $user_Id)
+        ->get();
+
+    return response()->json($hotels, 200);
+}
+
+
+       // return response()->json($hotels, 200);
+
     // public function addbookingsToHotel(Request $request, $hotelId)
     // {
     //     $hotel = Hotel::findOrfail($hotelId);
@@ -150,47 +173,58 @@ class HotelController extends Controller
 
         return response()->json(['message' => ' Not found'], 404);
     }
+      public function showHotelByName($hotelName)
+    {
+        $hotel = Hotel::getHotelByName($hotelName);
+
+        if ($hotel) {
+            return response()->json($hotel);
+        }
+
+        return response()->json(['message' => ' Not found'], 404);
+    }
 
     public function ShowMostFamiliarHotels()
     {
         $fiveStarHotels = Hotel::fiveStars()->get();
         return response()->json($fiveStarHotels, 200);
     }
-    public function addbookingsToHotel(Request $request, $hotelId)
-    {
-        $user_id = Auth::user()->id;
-        $hotel = Hotel::findOrfail($hotelId);
-        $hotel->bookingRooms($request->numberOfRooms);
-        if ($request->bookingStatus === 'econom') {
+//     public function addbookingsToHotel(HotelBookingRequest $request, $hotelId)
+//     {
+//         $user_id = Auth::user()->id;
+//         $hotel = Hotel::findOrfail($hotelId);
+//          $validateData = $request->validated();
+//         $hotel->bookingRooms($request->numberOfRooms);
+//         if ($request->bookingStatus === 'econom') {
 
-            $hotelDayPriceEconom = $hotel->hotelDayPriceEconom * $request->numberOfDays;
-            $total_price_hotel = $hotelDayPriceEconom * $request->numberOfRooms;
+//             $hotelDayPriceEconom = $hotel->hotelDayPriceEconom * $request->numberOfDays;
+//             $total_price_hotel = $hotelDayPriceEconom * $request->numberOfRooms;
 
-        } elseif ($request->bookingStatus === 'vip') {
+//         } elseif ($request->bookingStatus === 'vip') {
 
-            $hotelDayPriceVip = $hotel->hotelDayPriceVip * $request->numberOfDays;
-            $total_price_hotel = $hotelDayPriceVip * $request->numberOfRooms;
+//             $hotelDayPriceVip = $hotel->hotelDayPriceVip * $request->numberOfDays;
+//             $total_price_hotel = $hotelDayPriceVip * $request->numberOfRooms;
 
-        } elseif ($request->bookingStatus === 'super') {
+//         } elseif ($request->bookingStatus === 'super') {
 
-            $hotelDayPriceSuper = $hotel->hotelDayPriceSuper * $request->numberOfDays;
-            $total_price_hotel = $hotelDayPriceSuper * $request->numberOfRooms;
+//             $hotelDayPriceSuper = $hotel->hotelDayPriceSuper * $request->numberOfDays;
+//             $total_price_hotel = $hotelDayPriceSuper * $request->numberOfRooms;
 
-        }
+//         }
 
 
-        $validateData = user_hotel::create([
-            'user_id' => $user_id,
-            'hotel_id' => $hotelId,
-            'bookingStatus' => $request->bookingStatus,
-            'numberOfDays' => $request->numberOfDays,
-            'numberOfRooms' => $request->numberOfRooms,
-            'total_price_hotel' => $total_price_hotel
-        ]);
-            return response()->json(
-    user_hotel::with('hotel')->find($validateData->id),
-    200
-);
+//         $validateDat = user_hotel::create($validateData);
+//             return response()->json(
+//     user_hotel::with('hotel')->find($validateDat->id),
+//     200
+// );}
+//  'user_id' => $user_id,
+//             'hotel_id' => $hotelId,
+//             'bookingStatus' => $request->bookingStatus,
+//             'bookingTime'=>$request->bookingTime,
+//             'numberOfDays' => $request->numberOfDays,
+//             'numberOfRooms' => $request->numberOfRooms,
+//             'total_price_hotel' => $total_price_hotel
 
         //$user_hotel = user_hotel::findOrfail($user_id);
        // $validateData['bookingDate'] = $user_hotel->bookingDate;
@@ -199,6 +233,72 @@ class HotelController extends Controller
         //     ]);
         // $validateData->load('hotel');
         // return response()->json($validateData, 200);
+        public function addbookingsToHotel(HotelBookingRequest $request, $hotelId)
+{
+    try {
+        $user_id = Auth::id();
 
+        $hotel = Hotel::findOrFail($hotelId);
+
+        $validateData = $request->validated();
+
+        // بيانات لا نأخذها من المستخدم
+        $validateData['user_id'] = $user_id;
+        $validateData['hotel_id'] = $hotelId;
+
+        // حجز الغرف
+       // $hotel->bookingRooms($request->numberOfRooms);
+
+        // حساب السعر
+        if ($request->bookingStatus === 'econom') {
+
+            $hotelDayPriceEconom = $hotel->hotelDayPriceEconom * $request->numberOfDays;
+
+            $total_price_hotel =
+                $hotelDayPriceEconom * $request->numberOfRooms;
+
+        } elseif ($request->bookingStatus === 'vip') {
+
+            $hotelDayPriceVip = $hotel->hotelDayPriceVip * $request->numberOfDays;
+
+            $total_price_hotel =
+                $hotelDayPriceVip * $request->numberOfRooms;
+
+        } elseif ($request->bookingStatus === 'super') {
+
+            $hotelDayPriceSuper = $hotel->hotelDayPriceSuper * $request->numberOfDays;
+
+            $total_price_hotel =
+                $hotelDayPriceSuper * $request->numberOfRooms;
+
+        } else {
+
+            return response()->json([
+                'message' => 'نوع الحجز غير صحيح'
+            ], 422);
+        }
+
+        // إضافة السعر المحسوب
+        $validateData['total_price_hotel'] = $total_price_hotel;
+
+        // حالة الدفع الافتراضية
+        $validateData['payment_status'] = 'pending';
+
+        // إنشاء الحجز
+        $booking = user_hotel::create($validateData);
+
+        return response()->json(
+            user_hotel::with('hotel')->find($booking->id),
+            201
+        );
+
+    } catch (\Exception $e) {
+
+        return response()->json([
+            'message' => $e->getMessage()
+        ], 400);
     }
+}
+
+
 }

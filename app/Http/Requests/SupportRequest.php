@@ -22,11 +22,8 @@ class SupportRequest extends FormRequest
     public function rules(): array
     {
         return[
-            'requestDescription' => 'required|string|max:400',
-
-
-            'requestType' => 'required|in:FAQ,proplem',
-            'requestResponse'=>'required|string|max:400'
+            'faqQuestion' => 'required|string|max:400',
+            'faqAnswer'=>'required|string|max:400'
         ];
     }
 }

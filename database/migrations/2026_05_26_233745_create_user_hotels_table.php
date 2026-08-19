@@ -18,6 +18,8 @@ return new class extends Migration
             $table->enum('bookingStatus', ['econom', 'vip', 'super']);
             //$table->date('bookingDate')->default(DB::raw('CURRENT_TIMESTAMP'));
             $table->date('bookingDate')->default(DB::raw('CURRENT_DATE'));
+            $table->date('bookingTime');
+            $table->string('payment_status')->default('pending');
             $table->integer('numberOfRooms');
              $table->integer('numberOfDays');
             $table->integer('total_price_hotel');

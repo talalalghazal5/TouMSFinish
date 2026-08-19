@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Facades\Auth;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
@@ -74,10 +75,18 @@ class User extends Authenticatable
     {
         return $this->hasMany(Payment::class);
     }
-    public function flights()
+    public function flight()
     {
         return $this->belongsToMany(Flight::class,'user_flights');
     }
+    // public function user_flight()
+    // {
+    //     return $this->hasMany(user_flight::class);
+    // }
+    // // public function user_hotel()
+    // {
+    //     return $this->hasMany(user_hotel::class);
+    // }
 
     public function hotels()
     {
@@ -101,4 +110,12 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Support::class, 'user_support');
     }
+//     public function getmyFlights()
+// {
+//     $user = Auth::user();
+
+//     $flights = $user->user_flights()->with('flight')->get();
+
+//     return response()->json($flights, 200);
+// }
 }

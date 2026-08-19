@@ -37,6 +37,13 @@ class StoreHotelRequest extends FormRequest
             'image2'=>'required|image|mimes:png,jpg,jpeg,gif|max:2048',
             'image3'=>'required|image|mimes:png,jpg,jpeg,gif|max:2048',
             'image4'=>'required|image|mimes:png,jpg,jpeg,gif|max:2048',
+            'Amenities' => [
+                'array',
+            ],
+            'Amenities.*' => [
+                'string',
+                'max:255',
+            ],
 
         ];
     }

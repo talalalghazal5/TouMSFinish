@@ -9,10 +9,10 @@ use Illuminate\Http\Request;
 
 class SupportController extends Controller
 {
-      public function show($id)
+      public function show()
     {
-        $support = Support::findOrfail($id);
-        return response()->json($$support, 200);
+        $support = Support::all();
+        return response()->json($support, 200);
     }
     public function createsuportresponse(SupportRequest $request)
     {

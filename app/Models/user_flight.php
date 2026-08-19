@@ -32,4 +32,18 @@ class user_flight extends Model
         $this->numOfSeats -= $seats;
         $this->save();
     }
+    public function canBookingSeats($seats)
+    {
+        return $this->numOfSeats >= $seats;
+    }
+
+    public function bookingSeats($seats)
+    {
+        if (!$this->canBookingSeats($seats)) {
+            throw new \Exception("لا يوجد مقاعد.");
+        }
+
+        $this->numOfSeats -= $seats;
+        $this->save();
+    }
 }

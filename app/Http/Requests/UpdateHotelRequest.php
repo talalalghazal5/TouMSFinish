@@ -34,6 +34,9 @@ class UpdateHotelRequest extends FormRequest
             'image2' => 'sometimes|image|mimes:png,jpg,jpeg,gif|max:2048',
             'image3' => 'sometimes|image|mimes:png,jpg,jpeg,gif|max:2048',
             'image4' => 'sometimes|image|mimes:png,jpg,jpeg,gif|max:2048',
+             'Amenities' => 'sometimes|array',
+            'Amenities.*' => 'string|max:255',
+
         ];
     }
 }

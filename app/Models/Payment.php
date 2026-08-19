@@ -13,6 +13,7 @@ class Payment extends Model
         return $this->belongsTo(Booking::class);
     }
         public function plus($user_id){
+            try{
        // $user_id=Auth::user()->id;
         $flights = user_flight::where('user_id', $user_id)->get();
         $total_price_flight = 0;
@@ -41,5 +42,7 @@ class Payment extends Model
         'total_price'=>$total_price]);
 
 return response()->json();
-}
-}
+  } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 400);
+        }
+}}

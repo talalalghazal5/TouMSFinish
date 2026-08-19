@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Models\Wallet;
 use Exception;
 use Illuminate\Http\Request;
@@ -11,11 +12,20 @@ use PhpParser\Node\Stmt\TryCatch;
 
 class WalletController extends Controller
 {
+       public function getbalance($user_Id)
+{
+   // $user_Id = Auth::user()->id;
+
+    $wallet = Wallet::where('email', $user_Id)->firstOrFail();
+
+    return response()->json(['balance'=>$wallet->balance], 200);
+}
      public function create( Request $request,$user_id)
     {
         //$user = Auth::user();
+        $user = User::findOrFail($user_id);
 
-       if (!$user_id->wallet()->existes()) {
+       if (!$user->wallet()->existes()) {
             $wallet = Wallet::create([
                 'user_id' => $user_id,
                 'balance' => $request->balance,
@@ -46,7 +56,7 @@ class WalletController extends Controller
     ]);
 
 
-    $wallet = Wallet::findOrFail($request->user_id);
+    $wallet = Wallet::where('user_id', $request->user_id)->firstOrFail();
 
     if (! $wallet) {
         return response()->json([
@@ -74,7 +84,8 @@ public function withdraw(Request $request)
     ]);
 
 
-    $wallet = Wallet::findOrFail($request->user_id);
+    //$wallet = Wallet::findOrFail($request->user_id);
+    $wallet = Wallet::where('user_id', $request->user_id)->firstOrFail();
 
     if (! $wallet) {
         return response()->json([

@@ -44,6 +44,7 @@ class DestinationController extends Controller
     public function index()
     {
         $destination = Destination::all();
+        $destination->load(['tours']);
         return response()->json($destination, 200);
     }
     /////Destination ById
@@ -51,6 +52,7 @@ class DestinationController extends Controller
     {
         try {
             $destination = Destination::findOrfail($id);
+            $destination->load(['tours']);
             return response()->json($destination, 200);
         } catch (Exception) {
             return response()->json(['message' => 'Destination is not existed'], 404);
@@ -103,6 +105,7 @@ class DestinationController extends Controller
         $destination = Destination::getDestinationByType($type);
 
         if ($destination) {
+            $destination->load(['tours']);
             return response()->json($destination);
         }
 
@@ -128,6 +131,7 @@ class DestinationController extends Controller
         $destination = Destination::getDestinationByName($destinationName);
 
         if ($destination) {
+            $destination->load(['tours']);
             return response()->json($destination);
         }
 
@@ -139,15 +143,19 @@ class DestinationController extends Controller
         $c = Destination::getDestinationByCountryName($country);
 
         if ($c) {
+           $c->load(['tours']);
             return response()->json($c);
         }
 
         return response()->json(['message' => 'Destination not found'], 404);
     }
     //////Destination to Tour
-    public function getTourDestinations($tourId)
+    public function getTourDestinations($id)
     {
-        $bookings = Tour::findOrfail($tourId)->destinations;
+       // $bookings = Tour::findOrfail($id);
+        $bookings = Tour::with('offers','destinations')
+        ->where('id', $id)
+        ->get();
         return response()->json($bookings, 200);
     }
 }

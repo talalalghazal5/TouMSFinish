@@ -52,13 +52,13 @@ class OfferNotification extends Notification
     //         //
     //     ];
     // }
-    public function todatabase(object $offer): array
+    public function toDatabase(object $notifiable): array
     {
         return [
-            'offerDescription' =>$offer->offerDescription,
-            'discountParcentage' =>$offer->discountParcentage,
-            'startDate' =>$offer->startDate,
-            'endDate' =>$offer->endDate
+            'offerDescription' =>$this->offer->offerDescription,
+            'discountParcentage' =>$this->offer->discountParcentage,
+            'startDate' =>$this->offer->startDate,
+            'endDate' =>$this->offer->endDate
 
         ];
     }

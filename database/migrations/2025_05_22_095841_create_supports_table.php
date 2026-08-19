@@ -13,9 +13,8 @@ return new class extends Migration
     {
         Schema::create('supports', function (Blueprint $table) {
             $table->id();
-            $table->string('requestDescription');
-            $table->enum('requestType', ['FAQ', 'proplem']);
-            $table->string('requestResponse');
+            $table->string('faqQuestion');
+            $table->string('faqAnswer');
             $table->timestamps();
         });
     }

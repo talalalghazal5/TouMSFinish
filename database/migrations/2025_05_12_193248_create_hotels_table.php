@@ -22,6 +22,7 @@ return new class extends Migration
             $table->string('hotelDayPriceEconom');
             $table->string('hotelDayPriceVip');
             $table->string('hotelDayPriceSuper');
+            $table->json('Amenities');
            // $table->enum('status', ['pending', 'confirmed', 'rejected'])->default('pending');
             $table->integer('numOfRooms');
             $table->string('image1');

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreTourRequest;
+use App\Http\Requests\TourBookingRequest;
 use App\Http\Requests\UpdateTourRequest;
 use App\Models\Booking;
 use App\Models\Destination;
@@ -49,6 +50,7 @@ class TourController extends Controller
     {
         try {
             $tour = Tour::findOrfail($id);
+            $tour->load(['offers','destinations']);
             return response()->json($tour, 200);
         } catch (Exception) {
             return response()->json(['message' => 'Tour is not existed'], 404);
@@ -93,6 +95,7 @@ class TourController extends Controller
     //Offer
     public function addOffersToTour(Request $request, $tourId)
     {
+        try{
         $tour = Tour::findOrfail($tourId);
         if ($tour->offers()->exists()) {
             return response()->json([
@@ -113,18 +116,31 @@ class TourController extends Controller
         $tour->update([
             'tourPrice' => $newPrice,
         ]);
+
         // $tour->load('offer');
-        // $offer->load('tour');
+        // $offer->load('tours');
         $users = User::all();
         Notification::send($users, new OfferNotification($offer));
-        return response()->json(['Offer add successfuly', $tour, $offer], 200);
+
+        return response()->json(['Offer add successfuly', $offer,$tour], 200);
+         } catch (\Exception $e) {
+
+        return response()->json([
+            'error' => $e->getMessage(),
+        ], 500);
     }
+    }
+
+
     public function destroytourbooking($id)
     {
         try {
             $tour = user_tour::findOrfail($id);
-
-
+            if ($tour->payment_status === 'paid') {
+                return response()->json([
+                    'message' => 'هذا الحجز لا يمكن حذفه'
+                ], 400);
+            }
             $tour->delete();
             return response()->json(null, 204);
         } catch (Exception) {
@@ -143,11 +159,35 @@ class TourController extends Controller
 
 
 
-    public function getTourUsers($tourId)
+     public function getTourUsers($tour_id)
     {
-        $users = Tour::findOrfail($tourId)->users;
-        return response()->json($users, 200);
+
+    $tours = user_tour::with('user')
+        ->where('tour_id', $tour_id)
+        ->get();
+
+    return response()->json($tours, 200);
     }
+    public function getmytours()
+{
+    $user_Id = Auth::user()->id;
+
+    $hotels = user_tour ::with('tour')
+        ->where('user_id', $user_Id)
+        ->get();
+
+    return response()->json($hotels, 200);
+}
+   public function getBookingTours($user_Id)
+{
+   // $user_Id = Auth::user()->id;
+
+    $hotels = user_tour ::with('tour')
+        ->where('user_id', $user_Id)
+        ->get();
+
+    return response()->json($hotels, 200);
+}
 
 
     //Booking
@@ -213,9 +253,17 @@ class TourController extends Controller
     }
     public function addDestinationToTour(Request $request, $tourId)
     {
+        try{
         $tour = Tour::findOrfail($tourId);
         $tour->destinations()->attach($request->destination_id);
-        return response()->json('Destination is added succesfully', 200);
+        $tour->load(['destinations']);
+        return response()->json(['Destination is added succesfully',$tour] ,200);
+         } catch (\Exception $e) {
+
+        return response()->json([
+            'error' => $e->getMessage(),
+        ], 500);
+    }
     }
     /////DEstination Tours
     public function getDestinationTours($destinationID)
@@ -241,22 +289,28 @@ class TourController extends Controller
         ]);
     }
 
-    public function addbookingsToTour(Request $request, $tourId)
+    public function addbookingsToTour(TourBookingRequest $request, $tourId)
     {
+        try{
         $user_id = Auth::user()->id;
         $tour = Tour::findOrfail($tourId);
+         $data=$request->validated();
+        $data['user_id'] = $user_id;
+        $data['tour_id'] = $tourId;
         $total_price_tour = $tour->tourPrice * $request->numbers;
+        $data['total_price_tour'] = $total_price_tour;
 
-        $validateData = user_tour::create([
-            'user_id' => $user_id,
-            'tour_id' => $tourId,
-            'numbers' => $request->numbers,
-            'total_price_tour' => $total_price_tour,
-        ]);
+        $validateData = user_tour::create($data);
             return response()->json(
     user_tour::with('tour')->find($validateData->id),
     200
 );
+ } catch (\Exception $e) {
+
+        return response()->json([
+            'error' => $e->getMessage(),
+        ], 500);
+    }
 
          //$user_tour = user_tour::findOrFail($user_id);
         //  $validateData['bookingDate'] = $user_tour->bookingDate;

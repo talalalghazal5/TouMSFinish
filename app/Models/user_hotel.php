@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class user_hotel extends Model
 {
 
-    protected $fillable=['user_id','hotel_id','bookingStatus','bookingDate','numberOfRooms','numberOfDays','total_price_hotel'];
+    protected $fillable=['user_id','hotel_id','bookingStatus','bookingTime','bookingDate','numberOfRooms','numberOfDays','total_price_hotel'];
 
     protected $table='user_hotels';
      public function user()

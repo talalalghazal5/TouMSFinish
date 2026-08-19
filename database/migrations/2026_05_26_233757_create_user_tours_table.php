@@ -18,6 +18,7 @@ return new class extends Migration {
            $table->date('bookingDate')->default(DB::raw('CURRENT_DATE'));
             $table->integer('numbers');
             $table->integer('total_price_tour');
+            $table->string('payment_status')->default('pending');
             $table->timestamps();
         });
     }

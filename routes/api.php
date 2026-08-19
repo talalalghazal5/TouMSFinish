@@ -38,7 +38,9 @@ Route::middleware('auth:sanctum')->group(function () {
     //Store
     Route::post('bookings', [BookingController::class, 'store']); //user
     Route::post('plus', [PaymentController::class, 'plus']);
-    Route::post('pay', [PaymentController::class, 'pay']);  //user
+    Route::post('payflight/{user_flight_id}', [PaymentController::class, 'payflight']);  //user
+    Route::post('payhotel/{user_hotel_id}', [PaymentController::class, 'payhotel']);
+    Route::post('paytour/{user_tour_id}', [PaymentController::class, 'paytour']);
     Route::post('cars', [CarController::class, 'store']); //user
     //Review
     // Route::post('reviews/{tourName}', [ReviewController::class, 'store']); //USER
@@ -56,8 +58,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('tours/{tourid}/users', [TourController::class, 'getTourUsers']); //user
     Route::post('userstours', [UserController::class, 'addToursToUser']); //user
     Route::post('tourstoallUser', [UserController::class, 'addToursToAllUser'])->middleware('CheckUserRole');
-    Route::get('user/tours', [UserController::class, 'MyTours']); //user
-    Route::get('mytours/{user_id}', [UserController::class, 'MyTours'])->middleware('CheckUserRole');//user
+    Route::get('mytours', [TourController::class, 'getmyTours']); //user
+    Route::get('mytours/{user_id}', [TourController::class, 'getBookingTours'])->middleware('CheckUserRole');//user
 
 
     //DestinationTour
@@ -84,12 +86,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('users/{userId}/supports', [SupportController::class, 'addSpecialSupportToUser'])->middleware('CheckUserRole');
     ;
     Route::get('supports/{supportid}/users', [SupportController::class, 'getSupportUsers'])->middleware('CheckUserRole');
-    Route::get('users/{userId}/supports', [SupportController::class, 'getUserSupports']);
+    Route::get('users/supports', [SupportController::class, 'show']);
     Route::post('sup', [SupportController::class, 'assignFaqToUsers'])->middleware('CheckUserRole');
 
     //BookingFlight
-    Route::get('myflights', [FlightController::class, 'getBookingFlights']); //user
-    Route::get('myflights/{user_id}', [FlightController::class, 'getmyFlights'])->middleware('CheckUserRole'); //user
+    Route::get('myflights', [FlightController::class, 'getmyFlights']); //user
+    Route::get('myflights/{user_id}', [FlightController::class, 'getBookingFlights'])->middleware('CheckUserRole'); //user
     Route::get('flights/{flightid}/bookings', [FlightController::class, 'getFlightBookings']); //user
     Route::post('flights/{flightid}/bookings', [FlightController::class, 'addBookingstoFlight']); //user
     Route::post('cars/bookings', [CarController::class, 'addBookingstocar']);
@@ -107,13 +109,14 @@ Route::middleware('auth:sanctum')->group(function () {
 
 
     //BookingHotel
-     Route::get('myhotels', [UserController::class, 'getBookingHotels']);
-    Route::get('myhotels/{user_id}', [UserController::class, 'getmyHotels'])->middleware('CheckUserRole'); //user
+     Route::get('myhotels', [HotelController::class, 'getmyhotels']);
+    Route::get('myhotels/{user_id}', [HotelController::class, 'getBookingHotels'])->middleware('CheckUserRole'); //user
     Route::get('hotels/{hotelid}/bookings', [HotelController::class, 'getHotelBookings']); //user
     Route::post('hotels/{hotelId}/bookings', [HotelController::class, 'addBookingstoHotel']); //user
 
     //Hotel
     Route::get('hotels/{cityName}', [HotelController::class, 'showHotelByCityName']);
+    Route::get('hotelName/{hotelName}', [HotelController::class, 'showHotelByName']);
     Route::get('ShowMostFamiliarHotels', [HotelController::class, 'ShowMostFamiliarHotels']);
     Route::get('showById/{id}', [HotelController::class, 'ShowHotelById']);
 
@@ -145,14 +148,14 @@ Route::middleware('auth:sanctum')->group(function () {
     //get
     Route::get('hotelall', [HotelController::class, 'index']);
     Route::get('flightall', [FlightController::class, 'index']);
-    Route::get('flightone/{id}', [FlightController::class, 'show'])->middleware('CheckUserRole');
+    Route::get('flightone/{id}', [FlightController::class, 'show']);
 
-    Route::get('t', [TourController::class, 'index'])->middleware('CheckUserRole');
-    Route::get('t/{id}', [TourController::class, 'show'])->middleware('CheckUserRole');
-    Route::get('d', [DestinationController::class, 'index'])->middleware('CheckUserRole');
-    Route::get('d/{id}', [DestinationController::class, 'show'])->middleware('CheckUserRole');
-    Route::get('offerg/{id}', [OfferController::class, 'show'])->middleware('CheckUserRole');
-    Route::get('offerg', [OfferController::class, 'index'])->middleware('CheckUserRole');
+    Route::get('t', [TourController::class, 'index']);
+    Route::get('t/{id}', [TourController::class, 'show']);
+    Route::get('d', [DestinationController::class, 'index']);
+    Route::get('d/{id}', [DestinationController::class, 'show']);
+    Route::get('offerg/{id}', [OfferController::class, 'show']);
+    Route::get('offerg', [OfferController::class, 'index']);
 
 
     ///update
@@ -208,6 +211,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('destWithTouristGuide', [DestinationController::class, 'getDestinationsWithTouristGuide'])->middleware('TGR');
 
     Route::post('createwallet', [WalletController::class, 'deposit'])->middleware('CheckUserRole');
+    Route::get('getbalance/{user_id}', [WalletController::class, 'getbalance']);
     Route::post('withdraw', [WalletController::class, 'withdraw'])->middleware('CheckUserRole');
      Route::get('getnotifications', [UserController::class, 'getnotifications']);
+     Route::post('getnotifications/{id}/read', [UserController::class, 'markAsRead']);
+     Route::get('getReadNotifications', [UserController::class, 'getReadNotifications']);
+     Route::get('getUnreadNotifications', [UserController::class, 'getUnreadNotifications']);
 });

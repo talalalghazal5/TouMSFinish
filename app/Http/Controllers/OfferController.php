@@ -47,19 +47,22 @@ class OfferController extends Controller
     public function index()
     {
         $offer = Offer::all();
-        //$offer->load(['tours']);
+        $offer->load(['tours']);
         return response()->json($offer, 200);
     }
     /////Destination ById
     public function show($id)
     {
-        try {
+       // try {
             $offer = Offer::findOrfail($id);
+          $offer = Offer::with('tours')
+        ->where('id', $id)
+        ->get();
             return response()->json($offer, 200);
-        } catch (Exception) {
-            return response()->json(['message' => 'Offer is not existed'], 404);
-        }
-    }
+    //     } catch (Exception) {
+    //         return response()->json(['message' => 'Offer is not existed'], 404);
+    //     }
+     }
     ///Update
     public function update(UpdateOfferRequest $request, $id)
     {
@@ -78,7 +81,6 @@ class OfferController extends Controller
     {
         try {
             $destination = Offer::findOrfail($id);
-
             $destination->delete();
             return response()->json(['massage'=>'delete Successfully'], 204);
         } catch (Exception) {
@@ -90,7 +92,10 @@ class OfferController extends Controller
     ///////
     public function getTourOffers($tourId)
     {
-        $offers = Tour::findOrfail($tourId)->offers;
+      //  $offers = Tour::findOrfail($tourId);
+        $offers = Tour::with('offers')
+        ->where('id', $tourId)
+        ->get();
         return response()->json($offers, 200);
     }
 

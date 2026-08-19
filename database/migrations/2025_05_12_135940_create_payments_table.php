@@ -16,11 +16,13 @@ return new class extends Migration
         //     $table->foreignId('booking_id')->constrained('bookings')->cascadeOnDelete();
         //     $table->integer('amount');
         //    $table->enum('paymentMethod',['creditCard','payPale']);
-        //    $table->date('PaymentDate')->default(DB::raw('CURRENT_TIMESTAMP'));
+            $table->date('PaymentDate')->default(DB::raw('CURRENT_TIMESTAMP'));
             $table->foreignId('user_id')->constrained('users');
             $table->integer('total_price_fligth');
             $table->integer('total_price_hotel');
+            $table->integer('total_price_tour');
             $table->integer('total_price');
+            $table->string('payment_status')->default('pending');
             $table->timestamps();
         });
     }
